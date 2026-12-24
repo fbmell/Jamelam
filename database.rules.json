@@ -1,0 +1,75 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && $code.matches(/^[ACDEFGHJKMNPQRTUVWXY34679]{6}$/)",
+        "meta": {
+          ".write": "auth != null && !data.exists() && $code.matches(/^[ACDEFGHJKMNPQRTUVWXY34679]{6}$/)",
+          ".validate": "newData.hasChildren(['name', 'at', 'by']) && newData.child('name').isString() && newData.child('name').val().length <= 60 && newData.child('by').val() === auth.uid && newData.child('at').isNumber()"
+        },
+        "songs": {
+          "$song": {
+            ".write": "auth != null && root.child('rooms/' + $code + '/meta').exists()",
+            ".validate": "$song.length <= 40 && newData.child('title').isString() && newData.child('title').val().length > 0 && newData.child('title').val().length <= 120",
+            "title": { ".validate": true },
+            "artist": { ".validate": "newData.isString() && newData.val().length <= 120" },
+            "link": { ".validate": "newData.isString() && newData.val().length <= 400 && newData.val().matches(/^https?:\\/\\//)" },
+            "sheet": { ".validate": "newData.isString() && newData.val().length <= 20000" },
+            "key": { ".validate": "newData.isString() && newData.val().length <= 4" },
+            "bpm": { ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 240" },
+            "bpb": { ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 12" },
+            "transpose": { ".validate": "newData.isNumber() && newData.val() >= -11 && newData.val() <= 11" },
+            "by": { ".validate": "newData.isString() && newData.val().length <= 128" },
+            "at": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "known": {
+          "$song": {
+            "$uid": { ".write": "auth != null && auth.uid === $uid", ".validate": "newData.val() === true" }
+          }
+        },
+        "queue": {
+          "$item": {
+            ".write": "auth != null && root.child('rooms/' + $code + '/meta').exists()",
+            ".validate": "$item.length <= 40 && newData.hasChildren(['songId', 'by', 'at'])",
+            "songId": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "by": { ".validate": "newData.isString() && newData.val().length <= 128" },
+            "at": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "votes": {
+          "$item": {
+            ".write": "auth != null && !newData.exists()",
+            "$uid": { ".write": "auth != null && auth.uid === $uid", ".validate": "newData.val() === true" }
+          }
+        },
+        "played": {
+          "$song": { ".write": "auth != null && root.child('rooms/' + $code + '/meta').exists()", ".validate": "newData.isNumber()" }
+        },
+        "state": {
+          ".write": "auth != null && root.child('rooms/' + $code + '/meta').exists()",
+          ".validate": "newData.child('songId').isString() && newData.child('bpm').isNumber() && newData.child('bpm').val() >= 25 && newData.child('bpm').val() <= 260 && newData.child('anchorBeat').isNumber() && newData.child('anchorTime').isNumber() && newData.child('playing').isBoolean()"
+        },
+        "members": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $code + '/meta').exists()",
+            "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 30" },
+            "instrument": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "jam": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 8" },
+            "$other": { ".validate": false }
+          }
+        },
+        "presence": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            "$conn": { ".validate": "newData.val() === true && $conn.length <= 40" }
+          }
+        }
+      }
+    }
+  }
+}
